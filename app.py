@@ -67,6 +67,10 @@ def create_app(config_class=Config):
     from routes.budgets import budgets_bp
     from routes.goals import goals_bp
     from routes.admin import admin_bp
+    from routes.subscriptions import subscriptions_bp
+    from routes.analytics import analytics_bp
+    app.register_blueprint(subscriptions_bp)
+    app.register_blueprint(analytics_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(dashboard_bp)
     app.register_blueprint(transactions_bp)

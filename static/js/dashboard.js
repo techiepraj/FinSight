@@ -318,6 +318,24 @@
       ? `<span class="chip">${esc(S.cat.name)}<button type="button" id="cx" aria-label="Clear category filter">✕</button></span>`
       : "";
   }
+  function renderUpcoming() {
+    const u = S.data.upcoming || [];
+    $("#uptot").textContent = u.length
+      ? f(u.reduce((a, x) => a + x.amount, 0))
+      : "";
+    $("#up-empty").hidden = u.length > 0;
+    $("#up").innerHTML = u
+      .map((x) => {
+        const when =
+          x.days_until < 0
+            ? "overdue"
+            : x.days_until === 0
+              ? "today"
+              : `in ${x.days_until} day${x.days_until > 1 ? "s" : ""}`;
+        return `<li><div>${esc(x.name)}<small>${when} · ${esc(x.billing_cycle)}</small></div><b class="mono">${f(x.amount)}</b></li>`;
+      })
+      .join("");
+  }
 
   function renderAll() {
     renderHead();
@@ -325,6 +343,7 @@
     renderQueue();
     renderBudgetsGoal();
     renderChart();
+    renderUpcoming();
   }
 
   async function load() {

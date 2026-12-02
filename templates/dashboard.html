@@ -111,9 +111,15 @@ content %}
   </section>
 
   <section class="card a4">
-    <div class="ch"><h2>Coming up</h2></div>
-    <div class="empty">
-      Subscriptions you add will show here, with their next payment dates.
+    <div class="ch">
+      <h2>Coming up</h2>
+      <span class="hint">next 14 days</span>
+    </div>
+    <div class="tot mono" id="uptot"></div>
+    <ul class="up" id="up"></ul>
+    <div class="empty" id="up-empty" hidden>
+      No subscriptions due soon.
+      <a href="{{ url_for('subscriptions.index') }}">Add one</a>.
     </div>
   </section>
 </div>

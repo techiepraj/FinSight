@@ -74,9 +74,11 @@
     "kind": "Go to", "url": url_for('dashboard.index')}, {"name":
     "Transactions", "kind": "Go to", "url": url_for('transactions.index')},
     {"name": "Budgets", "kind": "Go to", "url": url_for('budgets.index')},
-    {"name": "Goals", "kind": "Go to", "url": url_for('goals.index')} ] %} {% if
-    current_user.is_admin() %} {% set cmds = cmds + [{"name": "Admin panel",
-    "kind": "Go to", "url": url_for('admin.index')}] %} {% endif %}
+    {"name": "Goals", "kind": "Go to", "url": url_for('goals.index')}, {"name":
+    "Analytics", "kind": "Go to", "url": url_for('analytics.index')}, {"name":
+    "Subscriptions", "kind": "Go to", "url": url_for('subscriptions.index')} ]
+    %} {% if current_user.is_admin() %} {% set cmds = cmds + [{"name": "Admin
+    panel", "kind": "Go to", "url": url_for('admin.index')}] %} {% endif %}
     <div class="app">
       <nav class="rail" aria-label="Main">
         <div class="mark">F</div>
@@ -108,12 +110,20 @@
           aria-label="Goals"
           ><svg><use href="#i-goal" /></svg
         ></a>
-        <span class="soon" data-tip="Analytics · coming soon"
+        <a
+          class="{{ 'on' if request.endpoint == 'analytics.index' }}"
+          href="{{ url_for('analytics.index') }}"
+          data-tip="Analytics"
+          aria-label="Analytics"
           ><svg><use href="#i-chart" /></svg
-        ></span>
-        <span class="soon" data-tip="Subscriptions · coming soon"
+        ></a>
+        <a
+          class="{{ 'on' if request.endpoint == 'subscriptions.index' }}"
+          href="{{ url_for('subscriptions.index') }}"
+          data-tip="Subscriptions"
+          aria-label="Subscriptions"
           ><svg><use href="#i-repeat" /></svg
-        ></span>
+        ></a>
         <span class="soon" data-tip="Reports · coming soon"
           ><svg><use href="#i-file" /></svg
         ></span>

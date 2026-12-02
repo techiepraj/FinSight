@@ -1350,3 +1350,34 @@ dialog::backdrop {
   cursor: not-allowed;
   text-decoration: none;
 }
+/* ---- Subscriptions and analytics ---- */
+.a12 {
+  grid-column: span 12;
+}
+.tot {
+  font:
+    300 32px/1.1 Geist,
+    sans-serif;
+  letter-spacing: -0.03em;
+  margin: 2px 0 8px;
+  font-family: "Geist Mono", monospace;
+}
+.warn-text {
+  color: var(--warn);
+  font-size: 12px;
+}
+.kv {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13.5px;
+}
+.kv:last-child {
+  border: 0;
+}
+.kv b {
+  font-weight: 500;
+  text-align: right;
+}

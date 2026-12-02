@@ -6,6 +6,7 @@ import pandas as pd
 from extensions import db
 from models import Transaction, Category
 from services.budget_service import budget_progress, goals_for
+from services.subscription_service import upcoming
 
 PERIODS = {
     "this_month": "This month",
@@ -336,7 +337,6 @@ def dashboard_data(user_id, period="this_month", today=None):
     summary = totals(scoped)
     prev_rate, prev_label = previous_rate(df, period, today)
 
-    # budgets are always for the current month; serious alerts also join "Needs attention"
     budgets = budget_progress(user_id, today.month, today.year)
     ym = today.strftime("%Y-%m")
     budget_items = [
@@ -347,7 +347,17 @@ def dashboard_data(user_id, period="this_month", today=None):
          "action": "Got it"}
         for a in budgets["alerts"] if a["level"] in ("warning", "exceeded")
     ]
-    attention = (budget_items + attention_items(df, today))[:5]
+
+    coming = upcoming(user_id, today)
+    sub_items = [
+        {"key": f"sub:{s['id']}:{s['next_payment_date']}", "kind": "due",
+         "title": f"{s['name']} " + ("is overdue" if s["days_until"] < 0
+                                     else "is due today" if s["days_until"] == 0
+                                     else f"renews in {s['days_until']} day{'s' if s['days_until'] > 1 else ''}"),
+         "text": f"{inr(s['amount'])} on {s['next_payment_date']}.", "action": "Got it"}
+        for s in coming if s["days_until"] <= 2
+    ]
+    attention = (budget_items + attention_items(df, today) + sub_items)[:5]
 
     return {
         "period": period,
@@ -367,6 +377,67 @@ def dashboard_data(user_id, period="this_month", today=None):
         "attention": attention,
         "budgets": budgets,
         "goals": goals_for(user_id, today),
+        "upcoming": coming,
         "insights": build_insights(df, today),
         "recent": recent_transactions(user_id),
+    }
+def analytics_overview(user_id, today=None):
+    """Numbers for the Analytics page."""
+    today = today or date.today()
+    df = load_frame(user_id)
+    if df.empty:
+        return {"has_data": False}
+
+    def pct(new, old):
+        return round((new - old) / old * 100, 1) if old and old > 0 else None
+
+    cur_start, prev_start, prev_end = windows(today)
+    cur = slice_df(df, cur_start, today)
+    prev = slice_df(df, prev_start, prev_end)
+    ct, pt = totals(cur), totals(prev)
+
+    # average monthly expense over complete months only
+    exp = df[df["type"] == "expense"]
+    avg_month = None
+    first, last = month_floor(df["date"].min().date()), add_months(month_floor(today), -1)
+    if first <= last:
+        idx = pd.period_range(start=pd.Timestamp(first), end=pd.Timestamp(last), freq="M")
+        series = exp.assign(m=exp["date"].dt.to_period("M")).groupby("m")["amount"].sum().reindex(idx, fill_value=0.0)
+        avg_month = round(float(series.mean()), 2)
+
+    largest = None
+    if not exp.empty:
+        row = exp.sort_values("amount", ascending=False).iloc[0]
+        largest = {"title": row["title"], "amount": float(row["amount"]),
+                   "category": row["category"], "date": row["date"].date().isoformat()}
+
+    cats = category_breakdown(cur)
+    prev_by_cat = prev[prev["type"] == "expense"].groupby("category")["amount"].sum()
+    rows = [{"category": c["category"], "amount": c["amount"], "percent": c["percent"],
+             "previous": round(float(prev_by_cat.get(c["category"], 0)), 2),
+             "change": pct(c["amount"], float(prev_by_cat.get(c["category"], 0)))} for c in cats]
+
+    yoy = None
+    try:
+        last_year_end = today.replace(year=today.year - 1)
+    except ValueError:                       # 29 February
+        last_year_end = today.replace(year=today.year - 1, day=28)
+    ytd, ytd_prev = slice_df(df, date(today.year, 1, 1), today), slice_df(df, date(today.year - 1, 1, 1), last_year_end)
+    if len(ytd_prev):
+        a, b = totals(ytd), totals(ytd_prev)
+        yoy = {"expense_change": pct(a["expense"], b["expense"]), "income_change": pct(a["income"], b["income"])}
+
+    return {
+        "has_data": True,
+        "avg_monthly_expense": avg_month,
+        "avg_daily_spending": round(ct["expense"] / today.day, 2),
+        "income_change": pct(ct["income"], pt["income"]),
+        "expense_change": pct(ct["expense"], pt["expense"]),
+        "month_label": cur_start.strftime("%B %Y"),
+        "transactions": int(len(df)),
+        "largest_expense": largest,
+        "highest_category": rows[0] if rows else None,
+        "lowest_category": rows[-1] if rows else None,
+        "categories": rows,
+        "yoy": yoy,
     }
