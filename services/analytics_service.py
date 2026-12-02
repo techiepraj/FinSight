@@ -5,6 +5,7 @@ import pandas as pd
 
 from extensions import db
 from models import Transaction, Category
+from services.budget_service import budget_progress, goals_for
 
 PERIODS = {
     "this_month": "This month",
@@ -335,13 +336,26 @@ def dashboard_data(user_id, period="this_month", today=None):
     summary = totals(scoped)
     prev_rate, prev_label = previous_rate(df, period, today)
 
+    # budgets are always for the current month; serious alerts also join "Needs attention"
+    budgets = budget_progress(user_id, today.month, today.year)
+    ym = today.strftime("%Y-%m")
+    budget_items = [
+        {"key": f"budget:{ym}:{a['category']}",
+         "kind": "red" if a["level"] == "exceeded" else "warn",
+         "title": a["message"],
+         "text": "Open Budgets to review the spending or raise the limit.",
+         "action": "Got it"}
+        for a in budgets["alerts"] if a["level"] in ("warning", "exceeded")
+    ]
+    attention = (budget_items + attention_items(df, today))[:5]
+
     return {
         "period": period,
         "period_label": PERIODS[period],
         "range": {"start": start.isoformat(), "end": end.isoformat()} if start else None,
         "has_data": bool(len(df)),
-        "summary": summary,                       # follows the selected period
-        "balance": totals(df)["savings"],         # all-time income minus expenses
+        "summary": summary,
+        "balance": totals(df)["savings"],
         "rate": summary["savings_rate"],
         "prev_rate": prev_rate,
         "prev_label": prev_label,
@@ -350,7 +364,9 @@ def dashboard_data(user_id, period="this_month", today=None):
         "categories": category_breakdown(scoped),
         "monthly": monthly_series(df, today),
         "highlight": HIGHLIGHT.get(period),
-        "attention": attention_items(df, today),
+        "attention": attention,
+        "budgets": budgets,
+        "goals": goals_for(user_id, today),
         "insights": build_insights(df, today),
         "recent": recent_transactions(user_id),
     }

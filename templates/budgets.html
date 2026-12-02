@@ -1,0 +1,54 @@
+{% extends "base.html" %} {% block title %}Budgets{% endblock %} {% block
+content %}
+<div class="toolbar">
+  <div>
+    <h1 class="page-title">Budgets</h1>
+    <p class="muted" id="summary-line">
+      Set a monthly limit for each expense category.
+    </p>
+  </div>
+  <div class="toolbar-actions">
+    <label class="period-pick">Month <input id="month" type="month" /></label>
+    <button id="copy-btn" class="btn" type="button">Copy last month</button>
+    <button id="add-btn" class="btn-solid" type="button">+ Add budget</button>
+  </div>
+</div>
+
+<div id="alerts" class="alert-strip" hidden></div>
+<section class="tiles" id="tiles"></section>
+<p id="empty" class="muted" hidden>
+  No budgets for this month yet. Add one, or copy last month's budgets.
+</p>
+
+<dialog id="dialog" class="modal">
+  <form id="form" novalidate>
+    <h2 id="dlg-title">Add budget</h2>
+    <p class="muted" id="dlg-period"></p>
+    <div class="alert alert-error form-error" hidden></div>
+
+    <label for="m-category">Category</label>
+    <select id="m-category" name="category_id"></select>
+    <small class="field-error" id="err-category_id"></small>
+
+    <label for="m-amount">Monthly budget (₹)</label>
+    <input
+      id="m-amount"
+      name="amount"
+      type="number"
+      step="0.01"
+      min="0.01"
+      inputmode="decimal"
+    />
+    <small class="field-error" id="err-amount"></small>
+    <small class="field-error" id="err-month"></small>
+
+    <div class="modal-actions">
+      <button id="cancel-btn" class="btn" type="button">Cancel</button>
+      <button class="btn-solid" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %} {% block scripts %}
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/budgets.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends "base.html" %} {% block title %}Goals{% endblock %} {% block content
+%}
+<div class="toolbar">
+  <div>
+    <h1 class="page-title">Financial goals</h1>
+    <p class="muted">Set a target, add your savings, and watch the progress.</p>
+  </div>
+  <button id="add-btn" class="btn-solid" type="button">+ Add goal</button>
+</div>
+
+<section class="tiles" id="tiles"></section>
+<p id="empty" class="muted" hidden>
+  No goals yet. Add your first one, for example “Buy a Laptop”.
+</p>
+
+<dialog id="dialog" class="modal">
+  <form id="form" novalidate>
+    <h2 id="dlg-title">Add goal</h2>
+    <div class="alert alert-error form-error" hidden></div>
+
+    <label for="g-name">Goal name</label>
+    <input
+      id="g-name"
+      type="text"
+      maxlength="100"
+      placeholder="e.g. Buy a Laptop"
+    />
+    <small class="field-error" id="err-name"></small>
+
+    <div class="form-grid">
+      <div>
+        <label for="g-target">Target amount (₹)</label>
+        <input
+          id="g-target"
+          type="number"
+          step="0.01"
+          min="0.01"
+          inputmode="decimal"
+        />
+        <small class="field-error" id="err-target_amount"></small>
+      </div>
+      <div>
+        <label for="g-current">Saved so far (₹)</label>
+        <input
+          id="g-current"
+          type="number"
+          step="0.01"
+          min="0"
+          inputmode="decimal"
+          placeholder="0"
+        />
+        <small class="field-error" id="err-current_amount"></small>
+      </div>
+      <div class="full">
+        <label for="g-deadline">Deadline (optional)</label>
+        <input id="g-deadline" type="date" />
+        <small class="field-error" id="err-deadline"></small>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button id="cancel-btn" class="btn" type="button">Cancel</button>
+      <button class="btn-solid" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="save-dialog" class="modal">
+  <form id="save-form" novalidate>
+    <h2 id="save-title">Add savings</h2>
+    <div class="alert alert-error form-error" hidden></div>
+    <label for="s-amount">Amount to add (₹)</label>
+    <input
+      id="s-amount"
+      type="number"
+      step="0.01"
+      min="0.01"
+      inputmode="decimal"
+    />
+    <small class="field-error" id="err-amount"></small>
+    <div class="modal-actions">
+      <button id="save-cancel" class="btn" type="button">Cancel</button>
+      <button class="btn-solid" type="submit">Add</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %} {% block scripts %}
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/goals.js') }}"></script>
+{% endblock %}
