@@ -81,7 +81,7 @@
     if (v.amount === null) {
       h.textContent = v.before + " " + v.after;
     } else {
-      h.innerHTML = `${esc(v.before)} <b class="mono" id="hv">${f(v.amount)}</b> ${esc(v.after)}`;
+      h.innerHTML = `${esc(v.before)} <b class="mono" id="hv">${f(v.amount)}</b>${v.after.startsWith(".") ? "" : " "}${esc(v.after)}`;
       tween($("#hv"), v.amount);
     }
     let sub = "";
@@ -112,7 +112,7 @@
   function renderFlow() {
     const fl = S.data.flow,
       svg = $("#flow");
-    if (!fl.items.length) {
+    if (!fl.items.length && !(f1.saved > 0)) {
       svg.hidden = true;
       $("#flow-empty").hidden = false;
       return;

@@ -1,15 +1,37 @@
 import click
-from flask import Flask, redirect, url_for, flash, request, jsonify
+from flask import Flask, redirect, url_for, flash, request, jsonify, render_template
 from flask_login import current_user
 from flask_wtf.csrf import CSRFError
+from werkzeug.exceptions import HTTPException
 
 from config import Config
 from extensions import db, login_manager, csrf
 
+ERRORS = {
+    403: ("Access denied", "You don't have permission to open this page."),
+    404: ("Page not found", "The page you are looking for does not exist or was moved."),
+    405: ("Method not allowed", "That action is not allowed on this page."),
+    500: ("Something went wrong", "An unexpected error occurred. Please try again."),
+}
 
-def create_app():
+
+def register_error_handlers(app):
+    def handle(error):
+        code = error.code if isinstance(error, HTTPException) else 500
+        if code == 500:
+            db.session.rollback()  # leave the database in a clean state
+        title, message = ERRORS.get(code, ("Error", "Something went wrong."))
+        if request.path.startswith("/api/"):
+            return jsonify(error=title), code
+        return render_template("error.html", code=code, title=title, message=message), code
+
+    for code in ERRORS:
+        app.register_error_handler(code, handle)
+
+
+def create_app(config_class=Config):
     app = Flask(__name__)
-    app.config.from_object(Config)
+    app.config.from_object(config_class)
 
     db.init_app(app)
     login_manager.init_app(app)
@@ -35,6 +57,8 @@ def create_app():
             return jsonify(error="Your session expired. Refresh the page and try again."), 400
         flash("Your session expired. Please try again.", "error")
         return redirect(url_for("auth.login"))
+
+    register_error_handlers(app)
 
     from routes.auth import auth_bp
     from routes.dashboard import dashboard_bp

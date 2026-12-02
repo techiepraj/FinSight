@@ -1,0 +1,7 @@
+{% extends "base.html" %} {% block title %}{{ code }} · {{ title }}{% endblock
+%} {% block content %}{% include "_error_body.html" %}{% endblock %} {% block
+auth %}
+<div class="auth-form" style="min-height: 100vh">
+  <div class="auth-box">{% include "_error_body.html" %}</div>
+</div>
+{% endblock %}
