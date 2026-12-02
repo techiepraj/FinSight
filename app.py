@@ -1,6 +1,7 @@
 import click
-from flask import Flask, redirect, url_for
+from flask import Flask, redirect, url_for, flash, request, jsonify
 from flask_login import current_user
+from flask_wtf.csrf import CSRFError
 
 from config import Config
 from extensions import db, login_manager, csrf
@@ -20,10 +21,27 @@ def create_app():
     def load_user(user_id):
         return db.session.get(User, int(user_id))
 
+    @login_manager.unauthorized_handler
+    def unauthorized():
+        # API calls get JSON; normal pages get a redirect to the login page
+        if request.path.startswith("/api/"):
+            return jsonify(error="Please log in."), 401
+        flash("Please log in to continue.", "info")
+        return redirect(url_for("auth.login", next=request.path))
+
+    @app.errorhandler(CSRFError)
+    def csrf_error(e):
+        if request.path.startswith("/api/"):
+            return jsonify(error="Your session expired. Refresh the page and try again."), 400
+        flash("Your session expired. Please try again.", "error")
+        return redirect(url_for("auth.login"))
+
     from routes.auth import auth_bp
     from routes.dashboard import dashboard_bp
+    from routes.transactions import transactions_bp
     app.register_blueprint(auth_bp)
     app.register_blueprint(dashboard_bp)
+    app.register_blueprint(transactions_bp)
 
     @app.route("/")
     def home():

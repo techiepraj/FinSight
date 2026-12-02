@@ -1,20 +1,137 @@
 {% extends "base.html" %} {% block title %}Dashboard{% endblock %} {% block
 content %}
-<h1 class="page-title">Hello, {{ current_user.name }} 👋</h1>
-<p class="muted">
-  Authentication is working. Real numbers arrive in the next phases.
-</p>
+<div class="dash-top">
+  <section class="verdict">
+    <h1 id="h1">Loading…</h1>
+    <p id="hsub"></p>
+  </section>
+  <div class="seg" id="per" role="group" aria-label="Period">
+    <button class="on" data-p="this_month">This month</button>
+    <button data-p="last_month">Last month</button>
+    <button data-p="last_6_months">6 months</button>
+    <button data-p="all">All time</button>
+  </div>
+</div>
 
-<section class="cards">
-  <div class="card accent">
-    <span class="label">Total Income</span><strong>₹0</strong>
-  </div>
-  <div class="card">
-    <span class="label">Total Expenses</span><strong>₹0</strong>
-  </div>
-  <div class="card"><span class="label">Balance</span><strong>₹0</strong></div>
-  <div class="card">
-    <span class="label">Savings Rate</span><strong>—</strong>
-  </div>
-</section>
+<div id="page-error" class="alert alert-error" hidden></div>
+<div id="empty-banner" class="banner" hidden>
+  You have no transactions yet.
+  <a href="{{ url_for('transactions.index') }}">Add your first transaction</a>
+  to bring this page to life.
+</div>
+
+<div class="bento">
+  <section class="card a8">
+    <div class="ch">
+      <h2>Where your income went</h2>
+      <span class="hint">Hover a flow, click it to filter the list below</span>
+    </div>
+    <svg
+      id="flow"
+      viewBox="0 0 800 352"
+      role="img"
+      aria-label="Flow of income into spending categories and savings"
+    ></svg>
+    <div class="empty" id="flow-empty" hidden>
+      Add some income and expenses to see where your money goes.
+    </div>
+  </section>
+
+  <section class="card a4">
+    <div class="ch">
+      <h2>Needs attention</h2>
+      <span class="badge" id="qn">0</span>
+    </div>
+    <ul class="queue" id="queue"></ul>
+    <div class="empty" id="clear" hidden>
+      All clear. Nothing needs your attention.
+    </div>
+  </section>
+
+  <section class="card a5">
+    <div class="ch">
+      <h2>Cash flow</h2>
+      <span class="hint">last 6 months</span>
+    </div>
+    <div class="box">
+      <canvas id="bars" aria-label="Income and expenses by month"></canvas>
+    </div>
+  </section>
+
+  <section class="card a3">
+    <div class="ch"><h2>Budgets</h2></div>
+    <div id="buds"></div>
+  </section>
+
+  <section class="card a4 goalbox">
+    <div class="ch"><h2>Goal</h2></div>
+    <div id="goal"></div>
+  </section>
+
+  <section class="card a8">
+    <div class="ch">
+      <h2>Transactions</h2>
+      <span class="hint" id="fc"></span>
+    </div>
+    <div class="tb">
+      <input
+        id="q"
+        type="search"
+        placeholder="Search"
+        aria-label="Search transactions"
+      />
+      <div class="seg" id="ty">
+        <button class="on" data-t="">All</button
+        ><button data-t="income">Income</button
+        ><button data-t="expense">Expenses</button>
+      </div>
+      <span id="catchip"></span>
+    </div>
+    <div class="tw">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Description</th>
+            <th>Method</th>
+            <th class="n">Amount</th>
+          </tr>
+        </thead>
+        <tbody id="tb"></tbody>
+      </table>
+    </div>
+    <div class="mini-pager">
+      <a href="{{ url_for('transactions.index') }}">Open all transactions</a>
+      <span
+        ><button class="btn" id="prev" type="button">Previous</button>
+        <span id="pg"></span>
+        <button class="btn" id="next" type="button">Next</button></span
+      >
+    </div>
+  </section>
+
+  <section class="card a4">
+    <div class="ch"><h2>Coming up</h2></div>
+    <div class="empty">
+      Subscriptions you add will show here, with their next payment dates.
+    </div>
+  </section>
+</div>
+
+<div class="ask">
+  <div id="reply"></div>
+  <div class="sug" id="sug"></div>
+  <form class="pill" id="askf">
+    <input
+      id="askq"
+      placeholder="Ask FinSight about your money…"
+      aria-label="Ask FinSight"
+      autocomplete="off"
+    />
+    <button class="go" type="submit">Ask</button>
+  </form>
+</div>
+{% endblock %} {% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
 {% endblock %}

@@ -1,52 +1,68 @@
 {% extends "base.html" %} {% block title %}Create account{% endblock %} {% block
 auth %}
-<div class="auth-card">
-  <div class="brand"><span class="brand-mark">F</span> FinSight</div>
-  <h1>Create your account</h1>
-  <p class="muted">Start tracking your money in minutes.</p>
-
-  {% include "_flash.html" %}
-
-  <form method="post" novalidate>
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-
-    <label for="name">Full name</label>
-    <input
-      id="name"
-      name="name"
-      type="text"
-      value="{{ name or '' }}"
-      required
-      autofocus
-    />
-
-    <label for="email">Email</label>
-    <input
-      id="email"
-      name="email"
-      type="email"
-      value="{{ email or '' }}"
-      required
-    />
-
-    <label for="password"
-      >Password <small>(at least 8 characters)</small></label
-    >
-    <input id="password" name="password" type="password" required />
-
-    <label for="confirm_password">Confirm password</label>
-    <input
-      id="confirm_password"
-      name="confirm_password"
-      type="password"
-      required
-    />
-
-    <button class="btn btn-primary" type="submit">Create account</button>
-  </form>
-
-  <p class="auth-foot">
-    Already registered? <a href="{{ url_for('auth.login') }}">Log in</a>
-  </p>
+<div class="auth-split">
+  <aside class="auth-brand">
+    <div class="mark">F</div>
+    <h1>Start with a clear picture.</h1>
+    <p>
+      Record income and spending, set budgets, and see your month in one calm
+      screen.
+    </p>
+    <ul>
+      <li>Takes about a minute to set up</li>
+      <li>No bank passwords or card numbers, ever</li>
+      <li>Export or delete your data whenever you like</li>
+    </ul>
+  </aside>
+  <section class="auth-form">
+    <div class="auth-box">
+      <h2>Create your account</h2>
+      {% include "_flash.html" %}
+      <form method="post" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <label for="name">Full name</label>
+        <input
+          id="name"
+          name="name"
+          type="text"
+          value="{{ name or '' }}"
+          autocomplete="name"
+          required
+          autofocus
+        />
+        <label for="email">Email</label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          value="{{ email or '' }}"
+          autocomplete="email"
+          required
+        />
+        <label for="password"
+          >Password <small>(at least 8 characters)</small></label
+        >
+        <input
+          id="password"
+          name="password"
+          type="password"
+          autocomplete="new-password"
+          required
+        />
+        <label for="confirm_password">Confirm password</label>
+        <input
+          id="confirm_password"
+          name="confirm_password"
+          type="password"
+          autocomplete="new-password"
+          required
+        />
+        <button class="go" type="submit">Create account</button>
+      </form>
+      <p class="auth-foot">
+        Already registered? <a href="{{ url_for('auth.login') }}">Log in</a>
+      </p>
+    </div>
+  </section>
 </div>
 {% endblock %}

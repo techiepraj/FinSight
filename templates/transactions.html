@@ -1,0 +1,155 @@
+{% extends "base.html" %} {% block title %}Transactions{% endblock %} {% block
+content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Transactions</h1>
+    <p class="muted">Add, search, filter and sort your income and expenses.</p>
+  </div>
+  <button id="add-btn" class="btn btn-solid" type="button">
+    + Add transaction
+  </button>
+</div>
+
+<div id="page-error" class="alert alert-error" hidden></div>
+
+<section class="filters">
+  <input id="f-search" type="search" placeholder="Search title or notes" />
+  <select id="f-type">
+    <option value="">All types</option>
+    <option value="income">Income</option>
+    <option value="expense">Expense</option>
+  </select>
+  <select id="f-category">
+    <option value="">All categories</option>
+  </select>
+  <select id="f-method">
+    <option value="">All methods</option>
+    {% for m in payment_methods %}
+    <option value="{{ m }}">{{ m }}</option>
+    {% endfor %}
+  </select>
+  <label class="date-filter">From <input id="f-from" type="date" /></label>
+  <label class="date-filter">To <input id="f-to" type="date" /></label>
+  <select id="f-sort">
+    <option value="date">Sort: Date</option>
+    <option value="amount">Sort: Amount</option>
+    <option value="title">Sort: Title</option>
+  </select>
+  <select id="f-dir">
+    <option value="desc">Newest / highest first</option>
+    <option value="asc">Oldest / lowest first</option>
+  </select>
+  <button id="clear-btn" class="btn btn-ghost" type="button">Clear</button>
+</section>
+
+<section class="summary">
+  <span>Income: <strong id="sum-income" class="pos">₹0</strong></span>
+  <span>Expenses: <strong id="sum-expense" class="neg">₹0</strong></span>
+  <span class="muted" id="sum-count"></span>
+</section>
+
+<div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Title</th>
+        <th>Category</th>
+        <th>Method</th>
+        <th class="num">Amount</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="tx-body"></tbody>
+  </table>
+</div>
+
+<div class="pager">
+  <button id="prev-btn" class="btn btn-ghost" type="button">Previous</button>
+  <span id="pg-info" class="muted"></span>
+  <button id="next-btn" class="btn btn-ghost" type="button">Next</button>
+</div>
+
+<dialog id="tx-dialog" class="modal">
+  <form id="tx-form" novalidate>
+    <h2 id="dlg-title">Add transaction</h2>
+    <div id="m-error" class="alert alert-error" hidden></div>
+
+    <div class="form-grid">
+      <div>
+        <label for="m-type">Type</label>
+        <select id="m-type" name="type">
+          <option value="expense">Expense</option>
+          <option value="income">Income</option>
+        </select>
+        <small class="field-error" id="err-type"></small>
+      </div>
+      <div>
+        <label for="m-date">Date</label>
+        <input id="m-date" name="date" type="date" />
+        <small class="field-error" id="err-date"></small>
+      </div>
+
+      <div class="full">
+        <label for="m-title">Title</label>
+        <input
+          id="m-title"
+          name="title"
+          type="text"
+          maxlength="150"
+          placeholder="e.g. Swiggy Dinner"
+        />
+        <small class="field-error" id="err-title"></small>
+      </div>
+
+      <div>
+        <label for="m-amount">Amount (₹)</label>
+        <input
+          id="m-amount"
+          name="amount"
+          type="number"
+          step="0.01"
+          min="0.01"
+          inputmode="decimal"
+        />
+        <small class="field-error" id="err-amount"></small>
+      </div>
+      <div>
+        <label for="m-category">Category</label>
+        <select id="m-category" name="category_id"></select>
+        <small class="field-error" id="err-category_id"></small>
+      </div>
+
+      <div class="full">
+        <label for="m-method">Payment method</label>
+        <select id="m-method" name="payment_method">
+          {% for m in payment_methods %}
+          <option value="{{ m }}">{{ m }}</option>
+          {% endfor %}
+        </select>
+        <small class="field-error" id="err-payment_method"></small>
+      </div>
+
+      <div class="full">
+        <label for="m-notes">Notes (optional)</label>
+        <textarea
+          id="m-notes"
+          name="notes"
+          rows="2"
+          maxlength="1000"
+        ></textarea>
+        <small class="field-error" id="err-notes"></small>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button id="cancel-btn" class="btn btn-ghost" type="button">
+        Cancel
+      </button>
+      <button class="btn btn-solid" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %} {% block scripts %}
+<script src="{{ url_for('static', filename='js/transactions.js') }}"></script>
+{% endblock %}

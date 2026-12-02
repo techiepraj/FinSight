@@ -1,32 +1,48 @@
 {% extends "base.html" %} {% block title %}Log in{% endblock %} {% block auth %}
-<div class="auth-card">
-  <div class="brand"><span class="brand-mark">F</span> FinSight</div>
-  <h1>Welcome back</h1>
-  <p class="muted">Log in to see your finances.</p>
-
-  {% include "_flash.html" %}
-
-  <form method="post" novalidate>
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-
-    <label for="email">Email</label>
-    <input
-      id="email"
-      name="email"
-      type="email"
-      value="{{ email or '' }}"
-      required
-      autofocus
-    />
-
-    <label for="password">Password</label>
-    <input id="password" name="password" type="password" required />
-
-    <button class="btn btn-primary" type="submit">Log in</button>
-  </form>
-
-  <p class="auth-foot">
-    New here? <a href="{{ url_for('auth.register') }}">Create an account</a>
-  </p>
+<div class="auth-split">
+  <aside class="auth-brand">
+    <div class="mark">F</div>
+    <h1>Know where every rupee goes.</h1>
+    <p>
+      FinSight turns your transactions into plain answers: what you spent, what
+      you kept, and what deserves a look.
+    </p>
+    <ul>
+      <li>Budget alerts before you overspend</li>
+      <li>An estimate of next month, clearly labelled</li>
+      <li>Your data stays yours alone</li>
+    </ul>
+  </aside>
+  <section class="auth-form">
+    <div class="auth-box">
+      <h2>Welcome back</h2>
+      {% include "_flash.html" %}
+      <form method="post" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <label for="email">Email</label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          value="{{ email or '' }}"
+          autocomplete="email"
+          required
+          autofocus
+        />
+        <label for="password">Password</label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          required
+        />
+        <button class="go" type="submit">Log in</button>
+      </form>
+      <p class="auth-foot">
+        New here? <a href="{{ url_for('auth.register') }}">Create an account</a>
+      </p>
+    </div>
+  </section>
 </div>
 {% endblock %}
