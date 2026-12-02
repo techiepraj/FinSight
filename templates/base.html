@@ -64,6 +64,9 @@
           <circle cx="11" cy="11" r="7" />
           <path d="M21 21l-4-4" />
         </symbol>
+        <symbol id="i-shield" viewBox="0 0 24 24">
+          <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" />
+        </symbol>
       </defs>
     </svg>
 
@@ -71,7 +74,9 @@
     "kind": "Go to", "url": url_for('dashboard.index')}, {"name":
     "Transactions", "kind": "Go to", "url": url_for('transactions.index')},
     {"name": "Budgets", "kind": "Go to", "url": url_for('budgets.index')},
-    {"name": "Goals", "kind": "Go to", "url": url_for('goals.index')} ] %}
+    {"name": "Goals", "kind": "Go to", "url": url_for('goals.index')} ] %} {% if
+    current_user.is_admin() %} {% set cmds = cmds + [{"name": "Admin panel",
+    "kind": "Go to", "url": url_for('admin.index')}] %} {% endif %}
     <div class="app">
       <nav class="rail" aria-label="Main">
         <div class="mark">F</div>
@@ -112,6 +117,15 @@
         <span class="soon" data-tip="Reports · coming soon"
           ><svg><use href="#i-file" /></svg
         ></span>
+        {% if current_user.is_admin() %}
+        <a
+          class="{{ 'on' if request.endpoint == 'admin.index' }}"
+          href="{{ url_for('admin.index') }}"
+          data-tip="Admin panel"
+          aria-label="Admin panel"
+          ><svg><use href="#i-shield" /></svg
+        ></a>
+        {% endif %}
       </nav>
 
       <div class="main">

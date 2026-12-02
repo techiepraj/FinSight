@@ -1,4 +1,9 @@
 import warnings
+import csv
+import io
+from datetime import date
+
+from flask import Response
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
 
@@ -227,3 +232,35 @@ def delete_transaction(tid):
     db.session.delete(t)
     db.session.commit()
     return jsonify(ok=True)
+CSV_RISKY = ("=", "+", "-", "@", "\t", "\r")
+
+
+def safe_cell(value):
+    """Stop spreadsheet programs from running text that starts like a formula."""
+    text = "" if value is None else str(value)
+    return "'" + text if text.startswith(CSV_RISKY) else text
+
+
+@transactions_bp.route("/transactions/export.csv")
+@login_required
+def export_csv():
+    rows = (
+        db.session.query(Transaction, Category.name)
+        .join(Category, Transaction.category_id == Category.id)
+        .filter(Transaction.user_id == current_user.id)      # only this user's rows
+        .order_by(Transaction.date.desc(), Transaction.id.desc())
+        .all()
+    )
+    buffer = io.StringIO()
+    writer = csv.writer(buffer)
+    writer.writerow(["Date", "Type", "Title", "Category", "Payment method", "Amount", "Notes"])
+    for t, category_name in rows:
+        writer.writerow([t.date.isoformat(), t.type, safe_cell(t.title), safe_cell(category_name),
+                         t.payment_method, money(t.amount), safe_cell(t.notes)])
+
+    filename = f"finsight-transactions-{date.today().isoformat()}.csv"
+    return Response(
+        "\ufeff" + buffer.getvalue(),                      # the BOM makes Excel read ₹ and accents correctly
+        mimetype="text/csv",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )

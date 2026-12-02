@@ -5,9 +5,14 @@ content %}
     <h1 class="page-title">Transactions</h1>
     <p class="muted">Add, search, filter and sort your income and expenses.</p>
   </div>
-  <button id="add-btn" class="btn btn-solid" type="button">
-    + Add transaction
-  </button>
+  <div style="display: flex; gap: 10px; flex-wrap: wrap">
+    <a class="btn" href="{{ url_for('transactions.export_csv') }}"
+      >Export CSV</a
+    >
+    <button id="add-btn" class="btn btn-solid" type="button">
+      + Add transaction
+    </button>
+  </div>
 </div>
 
 <div id="page-error" class="alert alert-error" hidden></div>

@@ -1291,3 +1291,62 @@ dialog::backdrop {
 .badge.status-overdue {
   color: var(--bad);
 }
+/* ---- Admin panel ---- */
+.statbig {
+  font:
+    300 36px/1.1 Geist,
+    sans-serif;
+  letter-spacing: -0.03em;
+  margin-top: 8px;
+}
+.on-text {
+  color: var(--good);
+}
+.off-text {
+  color: var(--bad);
+}
+.cats h3 {
+  font:
+    500 12px Geist,
+    sans-serif;
+  color: var(--muted);
+  margin: 16px 0 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.crow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13.5px;
+}
+.crow:last-child {
+  border: 0;
+}
+.catform {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.catform input,
+.catform select {
+  background: var(--s);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13.5px;
+  padding: 8px 10px;
+}
+.catform input {
+  flex: 1;
+  min-width: 110px;
+}
+.link-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  text-decoration: none;
+}

@@ -41,7 +41,8 @@ def create_app(config_class=Config):
 
     @login_manager.user_loader
     def load_user(user_id):
-        return db.session.get(User, int(user_id))
+        user = db.session.get(User, int(user_id))
+        return user if user and user.is_active else None
 
     @login_manager.unauthorized_handler
     def unauthorized():
@@ -65,11 +66,13 @@ def create_app(config_class=Config):
     from routes.transactions import transactions_bp
     from routes.budgets import budgets_bp
     from routes.goals import goals_bp
+    from routes.admin import admin_bp
     app.register_blueprint(auth_bp)
     app.register_blueprint(dashboard_bp)
     app.register_blueprint(transactions_bp)
     app.register_blueprint(budgets_bp)
     app.register_blueprint(goals_bp)
+    app.register_blueprint(admin_bp)
 
     @app.route("/")
     def home():

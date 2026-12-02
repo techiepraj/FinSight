@@ -1,0 +1,87 @@
+{% extends "base.html" %} {% block title %}Admin panel{% endblock %} {% block
+content %}
+<div class="toolbar">
+  <div>
+    <h1 class="page-title">Admin panel</h1>
+    <p class="muted">
+      Accounts and system totals. Individual financial records are never shown
+      here.
+    </p>
+  </div>
+</div>
+
+<div class="bento">
+  <section class="card a3">
+    <h2>Total users</h2>
+    <div class="statbig mono" id="s-total">–</div>
+  </section>
+  <section class="card a3">
+    <h2>Active users</h2>
+    <div class="statbig mono" id="s-active">–</div>
+  </section>
+  <section class="card a3">
+    <h2>New in 7 days</h2>
+    <div class="statbig mono" id="s-new">–</div>
+  </section>
+  <section class="card a3">
+    <h2>Transactions (count only)</h2>
+    <div class="statbig mono" id="s-tx">–</div>
+  </section>
+
+  <section class="card a8">
+    <div class="ch">
+      <h2>Users</h2>
+      <span class="hint">Deactivated users cannot log in</span>
+    </div>
+    <div class="tb">
+      <input
+        id="user-q"
+        type="search"
+        placeholder="Search name or email"
+        aria-label="Search users"
+      />
+    </div>
+    <div class="tw">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Joined</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="users-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card a4 cats">
+    <div class="ch"><h2>Default categories</h2></div>
+    <form class="catform" id="cat-form">
+      <select id="cat-type" aria-label="Category type">
+        <option value="expense">Expense</option>
+        <option value="income">Income</option>
+      </select>
+      <input
+        id="cat-name"
+        type="text"
+        maxlength="50"
+        placeholder="New category"
+        aria-label="Category name"
+      />
+      <button class="btn-solid" type="submit">Add</button>
+    </form>
+    <small class="field-error" id="cat-error"></small>
+    <h3>Expense</h3>
+    <div id="cat-expense"></div>
+    <h3>Income</h3>
+    <div id="cat-income"></div>
+  </section>
+</div>
+{% endblock %} {% block scripts %}
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %}
