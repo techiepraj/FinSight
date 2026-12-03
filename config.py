@@ -13,3 +13,4 @@ class Config:
     SESSION_COOKIE_HTTPONLY = True     # JavaScript cannot read the cookie
     SESSION_COOKIE_SAMESITE = "Lax"    # helps block cross-site requests
     # SESSION_COOKIE_SECURE = True     # turn on when the site is served over HTTPS
+    MAX_CONTENT_LENGTH = 4 * 1024 * 1024

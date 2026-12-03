@@ -1,0 +1,33 @@
+{% extends "base.html" %} {% block title %}Reports{% endblock %} {% block
+content %}
+<div class="toolbar">
+  <div>
+    <h1 class="page-title">Reports</h1>
+    <p class="muted">
+      A complete summary of your finances. Download it or print it.
+    </p>
+  </div>
+  <div class="toolbar-actions">
+    <label class="period-pick"
+      >Period
+      <select id="period" class="finput">
+        {% for key, label in periods.items() %}
+        <option value="{{ key }}">{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <a class="btn-solid" id="pdf-link" href="#" style="text-decoration: none"
+      >Download PDF</a
+    >
+    <button class="btn" id="print-btn" type="button">Print</button>
+    <a class="btn" href="{{ url_for('transactions.export_csv') }}"
+      >Export CSV</a
+    >
+  </div>
+</div>
+
+<div id="report" class="rep"></div>
+{% endblock %} {% block scripts %}
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/reports.js') }}"></script>
+{% endblock %}

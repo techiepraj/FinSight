@@ -1381,3 +1381,118 @@ dialog::backdrop {
   font-weight: 500;
   text-align: right;
 }
+/* tooltips must sit above the page content */
+.rail {
+  z-index: 30;
+}
+.rail [data-tip]:after {
+  z-index: 40;
+}
+.rail a:hover:after,
+.rail a:focus-visible:after {
+  opacity: 1;
+  transform: none;
+}
+/* ---- Phase 9: tooltips above content, settings, reports, import ---- */
+.rail {
+  z-index: 30;
+}
+.rail [data-tip]:after {
+  z-index: 40;
+}
+.rail-spacer {
+  flex: 1;
+}
+.a6 {
+  grid-column: span 6;
+}
+.flabel {
+  display: block;
+  margin: 14px 0 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.finput {
+  width: 100%;
+  background: var(--s);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  padding: 10px 12px;
+}
+.finput:disabled {
+  opacity: 0.55;
+}
+.danger-btn {
+  color: var(--bad);
+  border-color: color-mix(in srgb, var(--bad) 45%, transparent);
+}
+.danger-btn:hover {
+  background: color-mix(in srgb, var(--bad) 12%, transparent);
+  border-color: var(--bad);
+}
+.import-result {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 13.5px;
+  max-height: 220px;
+  overflow: auto;
+}
+.import-result p {
+  margin: 0 0 6px;
+}
+.import-result ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: var(--muted);
+}
+.rep {
+  display: grid;
+  gap: 14px;
+}
+.rep .card p {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+}
+.kvblock {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.kvblock:last-child {
+  border: 0;
+}
+.kvblock p {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+@media print {
+  .rail,
+  .topbar,
+  .toolbar-actions,
+  .ask,
+  body:before {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+  .app {
+    display: block;
+  }
+  .card {
+    border: 1px solid #ccc;
+    background: #fff !important;
+    backdrop-filter: none;
+    break-inside: avoid;
+    animation: none;
+  }
+  .muted,
+  .hint {
+    color: #555;
+  }
+}

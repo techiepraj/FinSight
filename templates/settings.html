@@ -1,0 +1,121 @@
+{% extends "base.html" %} {% block title %}Settings{% endblock %} {% block
+content %}
+<div class="toolbar">
+  <div>
+    <h1 class="page-title">Settings</h1>
+    <p class="muted">Your profile, password and data.</p>
+  </div>
+</div>
+
+<div class="bento">
+  <section class="card a6">
+    <div class="ch"><h2>Profile</h2></div>
+    <form id="profile-form" novalidate>
+      <div class="alert alert-error form-error" hidden></div>
+      <label class="flabel" for="p-name">Full name</label>
+      <input
+        id="p-name"
+        class="finput"
+        value="{{ current_user.name }}"
+        maxlength="100"
+        autocomplete="name"
+      />
+      <small class="field-error" id="err-name"></small>
+      <label class="flabel">Email</label>
+      <input class="finput" value="{{ current_user.email }}" disabled />
+      <label class="flabel">Role</label>
+      <input
+        class="finput"
+        value="{{ current_user.role|capitalize }}"
+        disabled
+      />
+      <button class="btn-solid" type="submit" style="margin-top: 18px">
+        Save profile
+      </button>
+    </form>
+  </section>
+
+  <section class="card a6">
+    <div class="ch"><h2>Change password</h2></div>
+    <form id="password-form" novalidate>
+      <div class="alert alert-error form-error" hidden></div>
+      <label class="flabel" for="pw-current">Current password</label>
+      <input
+        id="pw-current"
+        class="finput"
+        type="password"
+        autocomplete="current-password"
+      />
+      <small class="field-error" id="err-current_password"></small>
+      <label class="flabel" for="pw-new"
+        >New password <span class="muted">(at least 8 characters)</span></label
+      >
+      <input
+        id="pw-new"
+        class="finput"
+        type="password"
+        autocomplete="new-password"
+      />
+      <small class="field-error" id="err-new_password"></small>
+      <label class="flabel" for="pw-confirm">Confirm new password</label>
+      <input
+        id="pw-confirm"
+        class="finput"
+        type="password"
+        autocomplete="new-password"
+      />
+      <small class="field-error" id="err-confirm_password"></small>
+      <button class="btn-solid" type="submit" style="margin-top: 18px">
+        Change password
+      </button>
+    </form>
+  </section>
+
+  <section class="card a12">
+    <div class="ch"><h2>Your data</h2></div>
+    <p class="muted" style="margin-top: 0">
+      Download everything you have recorded, or delete your account and all of
+      its data for good.
+    </p>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap">
+      <a class="btn" href="{{ url_for('transactions.export_csv') }}"
+        >Export transactions (CSV)</a
+      >
+      <a class="btn" href="{{ url_for('reports.download_pdf', period='all') }}"
+        >Download full report (PDF)</a
+      >
+      {% if not current_user.is_admin() %}
+      <button class="btn danger-btn" id="delete-btn" type="button">
+        Delete my account
+      </button>
+      {% endif %}
+    </div>
+  </section>
+</div>
+
+<dialog id="delete-dialog" class="modal">
+  <form id="delete-form" novalidate>
+    <h2>Delete your account?</h2>
+    <p class="muted" style="font-size: 13.5px">
+      This permanently removes your transactions, budgets, goals and
+      subscriptions. It cannot be undone.
+    </p>
+    <div class="alert alert-error form-error" hidden></div>
+    <label for="del-pw" class="flabel">Enter your password to confirm</label>
+    <input
+      id="del-pw"
+      class="finput"
+      type="password"
+      autocomplete="current-password"
+    />
+    <small class="field-error" id="err-password"></small>
+    <div class="modal-actions">
+      <button id="del-cancel" class="btn" type="button">Cancel</button>
+      <button class="btn danger-btn" type="submit">Delete everything</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %} {% block scripts %}
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/settings.js') }}"></script>
+{% endblock %}

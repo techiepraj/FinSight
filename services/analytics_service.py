@@ -441,3 +441,115 @@ def analytics_overview(user_id, today=None):
         "categories": rows,
         "yoy": yoy,
     }
+# =====================================================================
+# Phase 9: trends, savings analysis, unusual spending
+# =====================================================================
+FREQ = {"day": "D", "week": "W-SUN", "month": "M", "year": "Y"}
+
+
+def find_unusual(df, start, end, limit=5):
+    """Expenses in [start, end] far above the usual amount for their category."""
+    exp = df[df["type"] == "expense"]
+    scope = slice_df(exp, start, end)
+    found = []
+    for row in scope.sort_values("amount", ascending=False).itertuples():
+        history = exp[(exp["category_id"] == row.category_id) & (exp["id"] != row.id)]
+        if len(history) < 5:
+            continue                       # not enough history to call anything unusual
+        typical = float(history["amount"].median())
+        if typical > 0 and row.amount >= 3 * typical and row.amount - typical >= 500:
+            found.append({"id": int(row.id), "title": row.title, "category": row.category,
+                          "amount": float(row.amount), "typical": round(typical, 2),
+                          "date": row.date.date().isoformat()})
+        if len(found) == limit:
+            break
+    return found
+
+
+def savings_analysis(df, today):
+    m = monthly_series(df, today, 6)
+    rows = []
+    for i, label in enumerate(m["labels"]):
+        inc, exp, sav = m["income"][i], m["expense"][i], m["savings"][i]
+        rows.append({"label": label, "income": inc, "expense": exp, "savings": sav,
+                     "rate": round(sav / inc * 100, 1) if inc > 0 else None,
+                     "partial": i == len(m["labels"]) - 1})
+    done = [r for r in rows if not r["partial"] and (r["income"] or r["expense"])]
+    avg = round(sum(r["savings"] for r in done) / len(done), 2) if done else None
+
+    statements = []
+    if len(done) >= 2:
+        a, b = done[-1], done[-2]
+        word = "increased" if a["savings"] > b["savings"] else "decreased" if a["savings"] < b["savings"] else None
+        if word:
+            statements.append(f"Your savings {word} compared with the previous month ({a['label']} against {b['label']}).")
+        word = "increased" if a["expense"] > b["expense"] else "decreased" if a["expense"] < b["expense"] else None
+        if word:
+            statements.append(f"Your expenses {word} compared with the previous month.")
+    return {"rows": rows, "avg_savings": avg, "statements": statements}
+
+
+def analytics_extras(user_id, today=None):
+    today = today or date.today()
+    df = load_frame(user_id)
+    if df.empty:
+        return {"has_data": False}
+    return {"has_data": True,
+            "savings": savings_analysis(df, today),
+            "unusual": find_unusual(df, today - timedelta(days=90), today),
+            "insights": build_insights(df, today)}
+
+
+def trend_data(user_id, range_key, by="day", frm=None, to=None, today=None):
+    """Income and expense over time, bucketed by day, week, month or year."""
+    today = today or date.today()
+    if range_key == "last_7":
+        start, end = today - timedelta(days=6), today
+    elif range_key == "custom":
+        try:
+            start, end = date.fromisoformat(str(frm)), date.fromisoformat(str(to))
+        except ValueError:
+            raise ValueError("Choose a valid start and end date.")
+        if start > end:
+            raise ValueError("The start date must not be after the end date.")
+    elif range_key in PERIODS:
+        start, end = resolve_period(range_key, today)
+    else:
+        raise ValueError("Unknown range.")
+
+    df = load_frame(user_id)
+    end = end or today
+    if start is None:
+        start = df["date"].min().date() if not df.empty else today
+    if (end - start).days > 3660:
+        raise ValueError("Please choose a range shorter than ten years.")
+
+    days = (end - start).days + 1
+    by = by if by in FREQ else "day"
+    if by == "day" and days > 120:
+        by = "week"                       # too many points to read, so group them
+    if by in ("day", "week") and days > 800:
+        by = "month"
+
+    freq = FREQ[by]
+    idx = pd.period_range(start=pd.Timestamp(start), end=pd.Timestamp(end), freq=freq)
+    out = pd.DataFrame(0.0, index=idx, columns=["income", "expense"])
+    d = slice_df(df, start, end)
+    if not d.empty:
+        g = (d.assign(p=d["date"].dt.to_period(freq)).groupby(["p", "type"])["amount"]
+             .sum().unstack(fill_value=0.0))
+        for col in ("income", "expense"):
+            if col in g.columns:
+                out[col] = g[col].reindex(idx, fill_value=0.0)
+
+    fmt = {"day": "%d %b", "week": "Week of %d %b", "month": "%b %Y", "year": "%Y"}[by]
+    return {
+        "by": by,
+        "range": {"start": start.isoformat(), "end": end.isoformat()},
+        "labels": [p.start_time.strftime(fmt) for p in idx],
+        "income": np.round(out["income"].to_numpy(), 2).tolist(),
+        "expense": np.round(out["expense"].to_numpy(), 2).tolist(),
+        "total_expense": round(float(out["expense"].sum()), 2),
+        "total_income": round(float(out["income"].sum()), 2),
+        "average_expense": round(float(out["expense"].mean()), 2) if len(idx) else 0,
+    }

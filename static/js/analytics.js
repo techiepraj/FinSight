@@ -2,13 +2,117 @@
   const { $, api, money, el } = FS;
   const css = (n) =>
     getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-  let chart, last;
+  let fcChart,
+    trChart,
+    last,
+    by = "day";
 
   const change = (p) =>
     p === null || p === undefined
       ? "–"
       : `${p > 0 ? "Up" : p < 0 ? "Down" : "Same"} ${Math.abs(Math.round(p))}%`;
+  const kv = (k, v) => {
+    const row = el("div", "kv");
+    row.append(el("span", "muted", k), el("b", "", v));
+    return row;
+  };
 
+  // ---------- spending trends ----------
+  async function trend() {
+    const range = $("tr-range").value;
+    const p = new URLSearchParams({ range, by });
+    if (range === "custom") {
+      p.set("from", $("tr-from").value);
+      p.set("to", $("tr-to").value);
+    }
+    const r = await api("/api/analytics/trend?" + p);
+    if (!r.ok) {
+      $("tr-msg").textContent =
+        (r.data && r.data.error) || "Could not load the trend.";
+      return;
+    }
+    const d = r.data;
+    $("tr-msg").textContent =
+      d.by !== by ? `Grouped by ${d.by} so the chart stays readable.` : "";
+    $("tr-sum").textContent =
+      `Spent ${money(d.total_expense)} · earned ${money(d.total_income)} · average ${money(d.average_expense)} per ${d.by}`;
+
+    if (trChart) trChart.destroy();
+    const mu = css("--muted"),
+      ln = css("--line"),
+      ink = css("--ink"),
+      ice = css("--ice");
+    trChart = new Chart($("tr-chart"), {
+      data: {
+        labels: d.labels,
+        datasets: [
+          {
+            type: "bar",
+            label: "Expenses",
+            data: d.expense,
+            backgroundColor: ice,
+            borderRadius: 4,
+          },
+          {
+            type: "line",
+            label: "Income",
+            data: d.income,
+            borderColor: ink,
+            backgroundColor: ink,
+            borderWidth: 2,
+            pointRadius: d.labels.length > 40 ? 0 : 3,
+            tension: 0.25,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          x: {
+            ticks: { color: mu, maxTicksLimit: 12 },
+            grid: { display: false },
+            border: { display: false },
+          },
+          y: {
+            ticks: {
+              color: mu,
+              callback: (v) => "₹" + v.toLocaleString("en-IN"),
+            },
+            grid: { color: ln },
+            border: { display: false },
+          },
+        },
+        plugins: {
+          legend: { labels: { color: mu, usePointStyle: true } },
+          tooltip: {
+            callbacks: {
+              label: (c) => `${c.dataset.label}: ${money(c.parsed.y)}`,
+            },
+          },
+        },
+      },
+    });
+  }
+
+  $("tr-range").addEventListener("change", () => {
+    const custom = $("tr-range").value === "custom";
+    $("tr-custom").hidden = !custom;
+    $("tr-custom").style.display = custom ? "flex" : "none";
+    if (!custom) trend();
+  });
+  $("tr-apply").addEventListener("click", trend);
+  $("tr-by").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    by = b.dataset.by;
+    document
+      .querySelectorAll("#tr-by button")
+      .forEach((x) => x.classList.toggle("on", x === b));
+    trend();
+  });
+
+  // ---------- the rest of the page ----------
   function highlights(o) {
     const items = [];
     if (o.largest_expense)
@@ -33,14 +137,7 @@
         ? `Expenses ${change(o.yoy.expense_change).toLowerCase()}, income ${change(o.yoy.income_change).toLowerCase()}`
         : "Needs data from last year",
     ]);
-    const box = $("highlights");
-    box.replaceChildren(
-      ...items.map(([k, v]) => {
-        const row = el("div", "kv");
-        row.append(el("span", "muted", k), el("b", "", v));
-        return row;
-      }),
-    );
+    $("highlights").replaceChildren(...items.map(([k, v]) => kv(k, v)));
   }
 
   function categories(o) {
@@ -68,10 +165,9 @@
 
   function forecast(fc) {
     $("fc-hint").textContent = "next month: " + fc.next_label;
-    const ready = fc.ready;
-    $("fc-ready").hidden = !ready;
-    $("fc-not").hidden = ready;
-    if (!ready) {
+    $("fc-ready").hidden = !fc.ready;
+    $("fc-not").hidden = fc.ready;
+    if (!fc.ready) {
       $("fc-not").textContent =
         `${fc.message} You have ${fc.months_available} full month${fc.months_available === 1 ? "" : "s"} of history; at least ${fc.months_needed} are needed.`;
       return;
@@ -81,20 +177,18 @@
       `Likely between ${money(fc.low)} and ${money(fc.high)} in ${fc.next_label}`;
     $("fc-explain").textContent = fc.explain;
     $("fc-disc").textContent = fc.disclaimer;
-
-    if (chart) chart.destroy();
+    if (fcChart) fcChart.destroy();
     const mu = css("--muted"),
       ln = css("--line"),
       ink = css("--ink"),
       ice = css("--ice");
-    const labels = [
-      ...fc.history.map((h) => h.label.split(" ")[0]),
-      fc.next_label.split(" ")[0] + " (est.)",
-    ];
-    chart = new Chart($("fc-chart"), {
+    fcChart = new Chart($("fc-chart"), {
       type: "bar",
       data: {
-        labels,
+        labels: [
+          ...fc.history.map((h) => h.label.split(" ")[0]),
+          fc.next_label.split(" ")[0] + " (est.)",
+        ],
         datasets: [
           {
             label: "Actual",
@@ -144,6 +238,51 @@
     });
   }
 
+  function extras(ex) {
+    if (!ex.has_data) return;
+    const s = ex.savings;
+    $("sv-avg").textContent =
+      s.avg_savings === null ? "–" : money(s.avg_savings);
+    $("sv-list").replaceChildren(
+      ...(s.statements.length
+        ? s.statements.map((t) => el("p", "muted", t))
+        : [el("p", "muted", "Two full months of data are needed to compare.")]),
+    );
+
+    $("mt-rows").replaceChildren(
+      ...s.rows.map((r) => {
+        const tr = el("tr");
+        tr.append(
+          el("td", "", r.label + (r.partial ? " (so far)" : "")),
+          el("td", "n", money(r.income)),
+          el("td", "n", money(r.expense)),
+          el("td", "n " + (r.savings >= 0 ? "inc" : "neg"), money(r.savings)),
+          el("td", "n m", r.rate === null ? "n/a" : r.rate + "%"),
+        );
+        return tr;
+      }),
+    );
+
+    $("un-empty").hidden = ex.unusual.length > 0;
+    $("un-list").replaceChildren(
+      ...ex.unusual.map((u) => {
+        const box = el("div", "kvblock");
+        box.append(
+          el("b", "", `${u.title} · ${money(u.amount)} · ${u.category}`),
+          el(
+            "p",
+            "muted",
+            `This amount is significantly higher than your typical ${u.category} transactions (about ${money(u.typical)}). Unusual does not mean something is wrong.`,
+          ),
+        );
+        return box;
+      }),
+    );
+
+    $("in-empty").hidden = ex.insights.length > 0;
+    $("in-list").replaceChildren(...ex.insights.map((t) => el("div", "kv", t)));
+  }
+
   function render(d) {
     const o = d.overview;
     $("no-data").hidden = o.has_data;
@@ -164,10 +303,15 @@
     highlights(o);
     categories(o);
     forecast(d.forecast);
+    extras(d.extras);
+    trend();
   }
 
   document.addEventListener("fs-theme", () => {
-    if (last && last.forecast.ready) forecast(last.forecast);
+    if (last && last.overview.has_data) {
+      forecast(last.forecast);
+      trend();
+    }
   });
   api("/api/analytics").then((r) => {
     if (r.ok) {

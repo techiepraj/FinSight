@@ -3,8 +3,8 @@ content %}
 <div class="toolbar">
   <div>
     <h1 class="page-title">Analytics</h1>
-    <p class="muted" id="sub">
-      Trends, comparisons and an estimate for next month.
+    <p class="muted">
+      Trends, comparisons, unusual spending and an estimate for next month.
     </p>
   </div>
 </div>
@@ -33,6 +33,48 @@ content %}
   <section class="card a3">
     <h2>Expenses vs same days last month</h2>
     <div class="statbig mono" id="k-exp">–</div>
+  </section>
+
+  <section class="card a12">
+    <div class="ch">
+      <h2>Spending trends</h2>
+      <span class="hint" id="tr-sum"></span>
+    </div>
+    <div class="tb">
+      <select
+        id="tr-range"
+        class="finput"
+        style="width: auto"
+        aria-label="Date range"
+      >
+        <option value="last_7">Last 7 days</option>
+        <option value="last_30" selected>Last 30 days</option>
+        <option value="this_month">This month</option>
+        <option value="last_month">Last month</option>
+        <option value="last_6_months">Last 6 months</option>
+        <option value="this_year">This year</option>
+        <option value="custom">Custom range</option>
+      </select>
+      <span
+        id="tr-custom"
+        hidden
+        style="display: none; gap: 8px; align-items: center"
+      >
+        <input id="tr-from" type="date" class="finput" aria-label="From" /> to
+        <input id="tr-to" type="date" class="finput" aria-label="To" />
+        <button id="tr-apply" class="btn" type="button">Apply</button>
+      </span>
+      <div class="seg" id="tr-by" role="group" aria-label="Group by">
+        <button class="on" data-by="day">Daily</button
+        ><button data-by="week">Weekly</button>
+        <button data-by="month">Monthly</button
+        ><button data-by="year">Yearly</button>
+      </div>
+    </div>
+    <div class="box">
+      <canvas id="tr-chart" aria-label="Income and expenses over time"></canvas>
+    </div>
+    <p class="muted" id="tr-msg" style="font-size: 13px; margin: 8px 0 0"></p>
   </section>
 
   <section class="card a8">
@@ -66,6 +108,54 @@ content %}
   <section class="card a4">
     <div class="ch"><h2>Highlights</h2></div>
     <div id="highlights"></div>
+  </section>
+
+  <section class="card a8">
+    <div class="ch"><h2>Income, expenses and savings by month</h2></div>
+    <div class="tw">
+      <table>
+        <thead>
+          <tr>
+            <th>Month</th>
+            <th class="n">Income</th>
+            <th class="n">Expenses</th>
+            <th class="n">Savings</th>
+            <th class="n">Rate</th>
+          </tr>
+        </thead>
+        <tbody id="mt-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card a4">
+    <div class="ch"><h2>Savings analysis</h2></div>
+    <div class="statbig mono" id="sv-avg">–</div>
+    <small class="muted">average monthly savings</small>
+    <div id="sv-list" style="margin-top: 12px"></div>
+  </section>
+
+  <section class="card a6">
+    <div class="ch">
+      <h2>Unusual spending</h2>
+      <span class="hint">last 90 days</span>
+    </div>
+    <div id="un-list"></div>
+    <div class="empty" id="un-empty" hidden>
+      Nothing unusual found. Unusual means far above your normal amount for a
+      category.
+    </div>
+  </section>
+
+  <section class="card a6">
+    <div class="ch">
+      <h2>Insights</h2>
+      <span class="hint">from your own numbers</span>
+    </div>
+    <div id="in-list"></div>
+    <div class="empty" id="in-empty" hidden>
+      Add a few more transactions to see insights.
+    </div>
   </section>
 
   <section class="card a12">

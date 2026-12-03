@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="csrf-token" content="{{ csrf_token() }}" />
     <title>{% block title %}FinSight{% endblock %} · FinSight</title>
+    <link rel="icon" href="data:," />
     <script>
       /* set the theme before the page paints, so there is no flash */
       (function () {
@@ -67,6 +68,11 @@
         <symbol id="i-shield" viewBox="0 0 24 24">
           <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" />
         </symbol>
+        <symbol id="i-gear" viewBox="0 0 24 24">
+          <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
+          <circle cx="15" cy="7" r="2" />
+          <circle cx="9" cy="17" r="2" />
+        </symbol>
       </defs>
     </svg>
 
@@ -76,8 +82,10 @@
     {"name": "Budgets", "kind": "Go to", "url": url_for('budgets.index')},
     {"name": "Goals", "kind": "Go to", "url": url_for('goals.index')}, {"name":
     "Analytics", "kind": "Go to", "url": url_for('analytics.index')}, {"name":
-    "Subscriptions", "kind": "Go to", "url": url_for('subscriptions.index')} ]
-    %} {% if current_user.is_admin() %} {% set cmds = cmds + [{"name": "Admin
+    "Subscriptions", "kind": "Go to", "url": url_for('subscriptions.index')},
+    {"name": "Reports", "kind": "Go to", "url": url_for('reports.index')},
+    {"name": "Settings", "kind": "Go to", "url": url_for('settings.index')} ] %}
+    {% if current_user.is_admin() %} {% set cmds = cmds + [{"name": "Admin
     panel", "kind": "Go to", "url": url_for('admin.index')}] %} {% endif %}
     <div class="app">
       <nav class="rail" aria-label="Main">
@@ -86,6 +94,7 @@
           class="{{ 'on' if request.endpoint == 'dashboard.index' }}"
           href="{{ url_for('dashboard.index') }}"
           data-tip="Dashboard"
+          title="Dashboard"
           aria-label="Dashboard"
           ><svg><use href="#i-home" /></svg
         ></a>
@@ -93,6 +102,7 @@
           class="{{ 'on' if request.endpoint == 'transactions.index' }}"
           href="{{ url_for('transactions.index') }}"
           data-tip="Transactions"
+          title="Transactions"
           aria-label="Transactions"
           ><svg><use href="#i-swap" /></svg
         ></a>
@@ -100,6 +110,7 @@
           class="{{ 'on' if request.endpoint == 'budgets.index' }}"
           href="{{ url_for('budgets.index') }}"
           data-tip="Budgets"
+          title="Budgets"
           aria-label="Budgets"
           ><svg><use href="#i-wallet" /></svg
         ></a>
@@ -107,6 +118,7 @@
           class="{{ 'on' if request.endpoint == 'goals.index' }}"
           href="{{ url_for('goals.index') }}"
           data-tip="Goals"
+          title="Goals"
           aria-label="Goals"
           ><svg><use href="#i-goal" /></svg
         ></a>
@@ -114,6 +126,7 @@
           class="{{ 'on' if request.endpoint == 'analytics.index' }}"
           href="{{ url_for('analytics.index') }}"
           data-tip="Analytics"
+          title="Analytics"
           aria-label="Analytics"
           ><svg><use href="#i-chart" /></svg
         ></a>
@@ -121,21 +134,37 @@
           class="{{ 'on' if request.endpoint == 'subscriptions.index' }}"
           href="{{ url_for('subscriptions.index') }}"
           data-tip="Subscriptions"
+          title="Subscriptions"
           aria-label="Subscriptions"
           ><svg><use href="#i-repeat" /></svg
         ></a>
-        <span class="soon" data-tip="Reports · coming soon"
+        <a
+          class="{{ 'on' if request.endpoint == 'reports.index' }}"
+          href="{{ url_for('reports.index') }}"
+          data-tip="Reports"
+          title="Reports"
+          aria-label="Reports"
           ><svg><use href="#i-file" /></svg
-        ></span>
+        ></a>
         {% if current_user.is_admin() %}
         <a
           class="{{ 'on' if request.endpoint == 'admin.index' }}"
           href="{{ url_for('admin.index') }}"
           data-tip="Admin panel"
+          title="Admin panel"
           aria-label="Admin panel"
           ><svg><use href="#i-shield" /></svg
         ></a>
         {% endif %}
+        <div class="rail-spacer"></div>
+        <a
+          class="{{ 'on' if request.endpoint == 'settings.index' }}"
+          href="{{ url_for('settings.index') }}"
+          data-tip="Settings"
+          title="Settings"
+          aria-label="Settings"
+          ><svg><use href="#i-gear" /></svg
+        ></a>
       </nav>
 
       <div class="main">
@@ -157,6 +186,7 @@
             id="theme-btn"
             type="button"
             aria-label="Switch light and dark theme"
+            title="Switch theme"
           >
             <svg><use href="#i-moon" /></svg>
           </button>

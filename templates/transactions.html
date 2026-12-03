@@ -6,6 +6,7 @@ content %}
     <p class="muted">Add, search, filter and sort your income and expenses.</p>
   </div>
   <div style="display: flex; gap: 10px; flex-wrap: wrap">
+    <button id="import-btn" class="btn" type="button">Import CSV</button>
     <a class="btn" href="{{ url_for('transactions.export_csv') }}"
       >Export CSV</a
     >
@@ -155,6 +156,28 @@ content %}
     </div>
   </form>
 </dialog>
+<dialog id="import-dialog" class="modal">
+  <form id="import-form" novalidate>
+    <h2>Import transactions from CSV</h2>
+    <p class="muted" style="font-size: 13px">
+      Columns: Date, Type, Title, Category, Payment method, Amount, Notes
+      (optional). Nothing is saved until the whole file is valid.
+      <a href="{{ url_for('transactions.import_template') }}"
+        >Download a sample file</a
+      >
+    </p>
+    <input id="import-file" type="file" accept=".csv,text/csv" />
+    <div id="import-result" class="import-result" hidden></div>
+    <div class="modal-actions">
+      <button id="import-cancel" class="btn" type="button">Close</button>
+      <button id="import-check" class="btn" type="submit">Check file</button>
+      <button id="import-go" class="btn-solid" type="button" hidden>
+        Import
+      </button>
+    </div>
+  </form>
+</dialog>
 {% endblock %} {% block scripts %}
 <script src="{{ url_for('static', filename='js/transactions.js') }}"></script>
+<script src="{{ url_for('static', filename='js/import.js') }}"></script>
 {% endblock %}

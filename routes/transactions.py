@@ -264,3 +264,102 @@ def export_csv():
         mimetype="text/csv",
         headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
+# ---------- CSV import ----------
+MAX_IMPORT_BYTES = 2 * 1024 * 1024
+MAX_IMPORT_ROWS = 2000
+REQUIRED_COLUMNS = ["date", "type", "title", "category", "payment method", "amount"]
+
+
+def unprotect(text):
+    """Undo the apostrophe our own export adds in front of text that looks like a formula."""
+    text = (text or "").strip()
+    return text[1:] if text[:2] in ("'=", "'+", "'-", "'@") else text
+
+
+def read_import(upload):
+    """Returns (rows, errors). rows is None when the file cannot be read at all."""
+    raw = upload.read(MAX_IMPORT_BYTES + 1)
+    if len(raw) > MAX_IMPORT_BYTES:
+        return None, [{"row": 0, "message": "The file is larger than 2 MB."}]
+    try:
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return None, [{"row": 0, "message": "The file must be saved as a UTF-8 CSV."}]
+
+    reader = csv.DictReader(io.StringIO(text))
+    if not reader.fieldnames:
+        return None, [{"row": 0, "message": "The file is empty."}]
+    headers = {h.strip().lower(): h for h in reader.fieldnames if h}
+    missing = [c for c in REQUIRED_COLUMNS if c not in headers]
+    if missing:
+        return None, [{"row": 1, "message": "Missing column(s): " + ", ".join(missing)}]
+
+    allowed = Category.query.filter(or_(Category.is_default.is_(True), Category.user_id == current_user.id)).all()
+    cats = {(c.name.lower(), c.type): c.id for c in allowed}
+
+    def get(rec, key):
+        return rec.get(headers.get(key, ""), "") or ""
+
+    rows, errors = [], []
+    for n, rec in enumerate(reader, start=2):
+        if n - 1 > MAX_IMPORT_ROWS:
+            errors.append({"row": n, "message": f"Too many rows. The limit is {MAX_IMPORT_ROWS}."})
+            break
+        if not any((v or "").strip() for v in rec.values() if isinstance(v, str)):
+            continue                                              # skip blank lines
+
+        kind = get(rec, "type").strip().lower()
+        category_name = get(rec, "category").strip()
+        category_id = cats.get((category_name.lower(), kind))
+        if kind in TYPES and category_id is None:
+            errors.append({"row": n, "message": f'Unknown {kind} category "{category_name}".'})
+            continue
+
+        method_text = get(rec, "payment method").strip()
+        method = next((m for m in PAYMENT_METHODS if m.lower() == method_text.lower()), method_text)
+        data = {
+            "type": kind,
+            "title": unprotect(get(rec, "title")),
+            "amount": get(rec, "amount").replace("₹", "").replace(",", "").strip(),
+            "category_id": category_id,
+            "payment_method": method,
+            "date": get(rec, "date").strip(),
+            "notes": unprotect(get(rec, "notes")),
+        }
+        clean, errs = validate(data)
+        if errs:
+            errors.append({"row": n, "message": " ".join(errs.values())})
+        else:
+            rows.append(clean)
+    return rows, errors
+
+
+@transactions_bp.route("/api/transactions/import", methods=["POST"])
+@login_required
+def import_csv():
+    upload = request.files.get("file")
+    if upload is None or not upload.filename:
+        return jsonify(error="Choose a CSV file first."), 400
+
+    rows, errors = read_import(upload)
+    if rows is None:
+        return jsonify(valid=0, errors=errors, error_count=len(errors), imported=0), 400
+
+    result = {"valid": len(rows), "errors": errors[:50], "error_count": len(errors), "imported": 0}
+    # All or nothing: a file with even one bad row imports nothing, so corrupted data never slips in.
+    if request.form.get("confirm") == "1" and not errors and rows:
+        for clean in rows:
+            db.session.add(Transaction(user_id=current_user.id, **clean))
+        db.session.commit()
+        result["imported"] = len(rows)
+    return jsonify(result)
+
+
+@transactions_bp.route("/transactions/import-template.csv")
+@login_required
+def import_template():
+    text = ("Date,Type,Title,Category,Payment method,Amount,Notes\n"
+            "2026-09-25,expense,Swiggy Dinner,Food,UPI,450,Dinner\n"
+            "2026-09-01,income,Monthly salary,Salary,Bank Transfer,50000,\n")
+    return Response(text, mimetype="text/csv",
+                    headers={"Content-Disposition": 'attachment; filename="finsight-import-sample.csv"'})
